@@ -4,9 +4,9 @@ import { fonts } from "@/theme/fonts";
 
 export const styles = StyleSheet.create({
   title: {
-    fontSize: 28,
+    fontSize: 32,
     color: colors.white,
-    fontFamily: fonts.bold,
+    fontWeight: 700
   },
   header: {
     flexDirection: 'row',

@@ -40,7 +40,7 @@ export default function LargeCard({ title, value, description, date }: Props) {
           <Text style={styles.label}>Inventário Atualizado</Text>
         </View>
 
-        <Text style={styles.date}>Hoje, 09:41</Text>
+        <Text style={styles.date}>{date ?? '—'}</Text>
       </View>
     </View>
   )

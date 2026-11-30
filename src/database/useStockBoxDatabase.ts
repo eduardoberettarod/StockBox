@@ -45,9 +45,18 @@ export function useStockBoxDatabase() {
         products.quantity,
         products.image_url as imageUrl,
         products.description,
-        products.created_at
+        products.created_at,
+        products.updated_at
       FROM products
       `)
+  }
+
+  async function getLastUpdatedAt() {
+    const result = await database.getFirstAsync<{ updated_at: string }>(
+      "SELECT updated_at FROM inventory_metadata WHERE id = 1"
+    )
+
+    return result?.updated_at ?? null
   }
 
   async function getById(id: number) {
@@ -59,7 +68,8 @@ export function useStockBoxDatabase() {
         products.quantity,
         products.image_url as imageUrl,
         products.description,
-        products.created_at
+        products.created_at,
+        products.updated_at
       FROM products
       WHERE products.id = $id
       `, { $id: id })
@@ -69,7 +79,12 @@ export function useStockBoxDatabase() {
 
   async function update(id: number, data: StockBoxCreate) {
     const conn = await database.prepareAsync(
-      "UPDATE products SET name = $name, quantity = $quantity, price = $price, image_url = $image_url, description = $description WHERE id = $id"
+      `UPDATE products
+       SET name = $name, quantity = $quantity, price = $price, image_url = $image_url,
+           description = $description, updated_at = CURRENT_TIMESTAMP
+       WHERE id = $id
+         AND (name IS NOT $name OR quantity IS NOT $quantity OR price IS NOT $price
+              OR image_url IS NOT $image_url OR description IS NOT $description)`
     )
     await conn.executeAsync({
       $id: id,
@@ -89,7 +104,7 @@ export function useStockBoxDatabase() {
   // Registra a entrada de produtos: soma a quantidade ao estoque atual.
   async function registerEntry(id: number, amount: number) {
     await database.runAsync(
-      "UPDATE products SET quantity = quantity + $amount WHERE id = $id",
+      "UPDATE products SET quantity = quantity + $amount, updated_at = CURRENT_TIMESTAMP WHERE id = $id",
       { $id: id, $amount: amount }
     )
   }
@@ -97,7 +112,7 @@ export function useStockBoxDatabase() {
   // Registra a saída de produtos: subtrai do estoque, sem permitir que fique negativo.
   async function registerExit(id: number, amount: number) {
     const result = await database.runAsync(
-      "UPDATE products SET quantity = quantity - $amount WHERE id = $id AND quantity >= $amount",
+      "UPDATE products SET quantity = quantity - $amount, updated_at = CURRENT_TIMESTAMP WHERE id = $id AND quantity >= $amount",
       { $id: id, $amount: amount }
     )
 
@@ -109,6 +124,7 @@ export function useStockBoxDatabase() {
   return {
     create,
     listBySavedValue,
+    getLastUpdatedAt,
     getById,
     update,
     remove,

@@ -70,7 +70,7 @@ export default function Products() {
   );
 
   return (
-    <View style={{ flex: 1, paddingTop: insets.top + 30, paddingHorizontal: 12 }}>
+    <View style={{ flex: 1, paddingTop: insets.top + 20, paddingHorizontal: 12 }}>
 
       <List
         title="Inventário"

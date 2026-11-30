@@ -20,12 +20,18 @@ export default function Index() {
   const stockBoxDatabase = useStockBoxDatabase();
   const { showAlert } = useAlert();
   const [products, setProducts] = useState<StockBoxResponse[]>([]);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       (async () => {
         try {
-          setProducts(await stockBoxDatabase.listBySavedValue());
+          const [productList, updatedAt] = await Promise.all([
+            stockBoxDatabase.listBySavedValue(),
+            stockBoxDatabase.getLastUpdatedAt()
+          ]);
+          setProducts(productList);
+          setLastUpdatedAt(updatedAt);
         } catch (error) {
           showAlert({ variant: "error", title: "Erro", message: "Falha ao carregar os produtos." });
           console.log(error);
@@ -35,6 +41,21 @@ export default function Index() {
   );
 
   const summary = useMemo(() => buildSummary(products), [products]);
+  const lastUpdated = useMemo(() => {
+    if (!lastUpdatedAt) return "—";
+
+    const date = new Date(`${lastUpdatedAt.replace(" ", "T")}Z`);
+    if (Number.isNaN(date.getTime())) return "—";
+
+    const time = date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    const today = new Date();
+    const yesterday = new Date(today);
+    yesterday.setDate(today.getDate() - 1);
+
+    if (date.toDateString() === today.toDateString()) return `Hoje, ${time}`;
+    if (date.toDateString() === yesterday.toDateString()) return `Ontem, ${time}`;
+    return `${date.toLocaleDateString("pt-BR")}, ${time}`;
+  }, [lastUpdatedAt]);
 
   return (
     <Scroll>
@@ -46,6 +67,7 @@ export default function Index() {
             title="Valor total do estoque"
             value={formatBRL(summary.totalValue)}
             description="Valor estimado dos produtos armazenados."
+            date={lastUpdated}
           />
         </View>
 

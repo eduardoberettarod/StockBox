@@ -11,9 +11,52 @@ CREATE TABLE IF NOT EXISTS products (
   quantity FLOAT NOT NULL,
   price FLOAT NOT NULL,
   image_url TEXT NOT NULL,
-  created_at timestamp NOT NULL DEFAULT current_timestamp
+  created_at timestamp NOT NULL DEFAULT current_timestamp,
+  updated_at timestamp NOT NULL DEFAULT current_timestamp
 );
 
 
+`)
+
+const columns = await database.getAllAsync<{ name: string }>("PRAGMA table_info(products)")
+if (!columns.some(column => column.name === "updated_at")) {
+  await database.execAsync("ALTER TABLE products ADD COLUMN updated_at timestamp")
+}
+
+await database.execAsync(`
+  UPDATE products
+  SET updated_at = COALESCE(created_at, CURRENT_TIMESTAMP)
+  WHERE updated_at IS NULL
+`)
+
+await database.execAsync(`
+  CREATE TABLE IF NOT EXISTS inventory_metadata (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    updated_at timestamp NOT NULL
+  );
+
+  INSERT OR IGNORE INTO inventory_metadata (id, updated_at)
+  SELECT 1, MAX(updated_at) FROM products HAVING COUNT(*) > 0;
+
+  CREATE TRIGGER IF NOT EXISTS products_after_insert
+  AFTER INSERT ON products
+  BEGIN
+    INSERT OR REPLACE INTO inventory_metadata (id, updated_at)
+    VALUES (1, CURRENT_TIMESTAMP);
+  END;
+
+  CREATE TRIGGER IF NOT EXISTS products_after_update
+  AFTER UPDATE ON products
+  BEGIN
+    INSERT OR REPLACE INTO inventory_metadata (id, updated_at)
+    VALUES (1, CURRENT_TIMESTAMP);
+  END;
+
+  CREATE TRIGGER IF NOT EXISTS products_after_delete
+  AFTER DELETE ON products
+  BEGIN
+    INSERT OR REPLACE INTO inventory_metadata (id, updated_at)
+    VALUES (1, CURRENT_TIMESTAMP);
+  END;
 `)
 }
