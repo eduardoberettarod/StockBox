@@ -25,6 +25,7 @@ export default function Add() {
   const [quantity, setQuantity] = useState<number | null>(0)
   const [image, setImage] = useState('')
   const [value, setValue] = useState<number | null>(0)
+  const [minQuantity, setMinQuantity] = useState<number | null>(null)
   const [isLoading, setIsLoading] = useState(false)
 
   const params = useLocalSearchParams<{ id?: string }>()
@@ -42,6 +43,7 @@ export default function Add() {
           setDescription(product.description)
           setQuantity(product.quantity)
           setValue(product.price)
+          setMinQuantity(product.minQuantity)
           setImage(product.imageUrl)
         }
       } catch (error) {
@@ -167,6 +169,7 @@ export default function Add() {
         description: description,
         quantity: Number(quantity),
         price: Number(value),
+        minQuantity: Math.max(0, Math.trunc(Number(minQuantity ?? 0))),
         imageUrl: image
       })
       showAlert({
@@ -189,6 +192,7 @@ export default function Add() {
         description: description,
         quantity: Number(quantity),
         price: Number(value),
+        minQuantity: Math.max(0, Math.trunc(Number(minQuantity ?? 0))),
         imageUrl: image
       })
       showAlert({
@@ -243,6 +247,16 @@ export default function Add() {
             price
           />
         </View>
+
+        <CurrencyInput
+          label='Estoque mínimo'
+          value={minQuantity}
+          onChangeValue={setMinQuantity}
+          placeholder='0'
+          helper='Quantidade mínima desejada antes de considerar o estoque baixo.'
+          quantity
+          minValue={0}
+        />
 
         <Input
           label='Descrição (Opcional)'

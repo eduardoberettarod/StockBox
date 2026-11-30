@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS products (
   description TEXT NOT NULL,
   quantity FLOAT NOT NULL,
   price FLOAT NOT NULL,
+  min_quantity INTEGER NOT NULL DEFAULT 0,
   image_url TEXT NOT NULL,
   created_at timestamp NOT NULL DEFAULT current_timestamp,
   updated_at timestamp NOT NULL DEFAULT current_timestamp
@@ -21,6 +22,12 @@ CREATE TABLE IF NOT EXISTS products (
 const columns = await database.getAllAsync<{ name: string }>("PRAGMA table_info(products)")
 if (!columns.some(column => column.name === "updated_at")) {
   await database.execAsync("ALTER TABLE products ADD COLUMN updated_at timestamp")
+}
+
+// Bancos criados antes do estoque mínimo não têm a coluna: adiciona sem recriar a tabela.
+// O DEFAULT 0 faz com que todos os produtos já cadastrados fiquem com minQuantity = 0.
+if (!columns.some(column => column.name === "min_quantity")) {
+  await database.execAsync("ALTER TABLE products ADD COLUMN min_quantity INTEGER NOT NULL DEFAULT 0")
 }
 
 await database.execAsync(`

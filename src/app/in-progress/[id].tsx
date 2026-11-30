@@ -2,6 +2,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { Image } from "expo-image";
 import { Feather } from "@expo/vector-icons";
+import CurrencyInputRN from "react-native-currency-input";
 import { useState, useCallback } from "react";
 
 import { styles } from "./style";
@@ -25,6 +26,9 @@ export default function InProgress() {
   const [product, setProduct] = useState<StockBoxResponse | null>(null);
   const [movement, setMovement] = useState<MovementType | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isEditingMin, setIsEditingMin] = useState(false);
+  const [minDraft, setMinDraft] = useState<number | null>(null);
+  const [isSavingMin, setIsSavingMin] = useState(false);
 
   async function loadProduct() {
     try {
@@ -76,6 +80,29 @@ export default function InProgress() {
     }
   }
 
+  // Abre a edição do estoque mínimo com o valor atual
+  function startEditMin() {
+    setMinDraft(product?.minQuantity ?? 0);
+    setIsEditingMin(true);
+  }
+
+  // Salva o estoque mínimo no banco e recarrega o produto
+  async function saveMinQuantity() {
+    if (!params.id) return;
+
+    try {
+      setIsSavingMin(true);
+      await stockBoxDatabase.updateMinQuantity(Number(params.id), minDraft ?? 0);
+      await loadProduct();
+      setIsEditingMin(false);
+    } catch (error) {
+      showAlert({ variant: "error", title: "Erro", message: "Falha ao atualizar o estoque mínimo." });
+      console.log(error);
+    } finally {
+      setIsSavingMin(false);
+    }
+  }
+
   // Pergunta se o usuário tem certeza antes de excluir
   function confirmDelete() {
     showAlert({
@@ -108,6 +135,7 @@ export default function InProgress() {
 
   const quantity = product?.quantity || 0;
   const price = product?.price || 0;
+  const minQuantity = product?.minQuantity || 0;
   const totalValue = product ? product.quantity * product.price : 0;
   const hasImage = !!product?.imageUrl?.trim();
   const formattedUnitPrice = formatBRL(price).replace(/^R\$\s*/, "");
@@ -196,6 +224,77 @@ export default function InProgress() {
               </View>
             </View>
           </View>
+        </View>
+
+        {/* Estoque mínimo: visualização e edição */}
+        <View style={styles.minCard}>
+          <View style={styles.minHeader}>
+            <View style={styles.iconOrange}>
+              <Feather name="alert-circle" size={18} color={colors.orange[600]} />
+            </View>
+
+            <View style={styles.minInfo}>
+              <Text style={styles.statTitle}>Estoque mínimo</Text>
+              <View style={styles.statRow}>
+                <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+                  {formatNumber(minQuantity)}
+                </Text>
+                <Text style={styles.statMeasure}>un</Text>
+              </View>
+            </View>
+
+            {!isEditingMin && (
+              <TouchableOpacity
+                style={styles.minEditButton}
+                activeOpacity={0.8}
+                accessibilityLabel="Editar estoque mínimo"
+                disabled={!product}
+                onPress={startEditMin}
+              >
+                <Feather name="edit-2" size={18} color={colors.orange[500]} />
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {isEditingMin && (
+            <View style={styles.minEditor}>
+              <CurrencyInputRN
+                value={minDraft}
+                onChangeValue={setMinDraft}
+                delimiter="."
+                separator=""
+                precision={0}
+                minValue={0}
+                placeholder="0"
+                placeholderTextColor={colors.gray[500]}
+                style={styles.minInput}
+              />
+              <Text style={styles.cardDescription}>
+                Quantidade mínima desejada antes de considerar o estoque baixo.
+              </Text>
+
+              <View style={styles.actions}>
+                <Button
+                  title="Cancelar"
+                  textColor={colors.gray[300]}
+                  color={colors.onyx}
+                  style={[styles.minAction, styles.minOutlined]}
+                  activeOpacity={0.8}
+                  disabled={isSavingMin}
+                  onPress={() => setIsEditingMin(false)}
+                />
+                <Button
+                  title="Salvar"
+                  textColor={colors.onyx}
+                  color={colors.orange[500]}
+                  style={[styles.minAction, isSavingMin && { opacity: 0.4 }]}
+                  activeOpacity={0.8}
+                  disabled={isSavingMin}
+                  onPress={saveMinQuantity}
+                />
+              </View>
+            </View>
+          )}
         </View>
 
         {/* Movimentação de estoque */}

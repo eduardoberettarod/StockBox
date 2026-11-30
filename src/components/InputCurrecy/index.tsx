@@ -11,6 +11,8 @@ type Props = {
   placeholder?: string
   price?: boolean
   quantity?: boolean
+  minValue?: number
+  helper?: string
 }
 
 export default function CurrencyInput({
@@ -19,7 +21,9 @@ export default function CurrencyInput({
   onChangeValue,
   placeholder,
   price = false,
-  quantity = false
+  quantity = false,
+  minValue,
+  helper
 }: Props) {
 
   const currencyProps = price
@@ -48,10 +52,13 @@ export default function CurrencyInput({
         onChangeValue={onChangeValue}
         {...currencyProps}
         {...quantityProps}
+        minValue={minValue}
         placeholder={placeholder}
         placeholderTextColor={colors.gray[500]}
         style={styles.input}
       />
+
+      {!!helper && <Text style={styles.helper}>{helper}</Text>}
     </View>
   )
 }

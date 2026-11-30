@@ -26,4 +26,10 @@ export const styles = StyleSheet.create({
     padding: 15,
     fontFamily: fonts.regular
   },
+
+  helper: {
+    color: colors.gray[500],
+    fontSize: 12,
+    fontFamily: fonts.regular
+  },
 })

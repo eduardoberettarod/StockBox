@@ -4,6 +4,7 @@ export type StockBoxCreate = {
   name: string,
   quantity: number,
   price: number,
+  minQuantity: number,
   imageUrl: string,
   description: string
 }
@@ -13,9 +14,16 @@ export type StockBoxResponse = {
   name: string,
   quantity: number,
   price: number,
+  minQuantity: number,
   imageUrl: string,
   description: string,
   created_at: Date,
+}
+
+// Garante um inteiro maior ou igual a zero (valor ausente ou inválido vira 0).
+function normalizeMinQuantity(value: number | null | undefined) {
+  const parsed = Math.trunc(Number(value))
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0
 }
 
 export function useStockBoxDatabase() {
@@ -24,12 +32,13 @@ export function useStockBoxDatabase() {
 
   async function create(data: StockBoxCreate) {
     const conn = await database.prepareAsync(
-      "INSERT INTO products (name, quantity, price, image_url, description) VALUES ($name, $quantity, $price, $image_url, $description)"
+      "INSERT INTO products (name, quantity, price, min_quantity, image_url, description) VALUES ($name, $quantity, $price, $min_quantity, $image_url, $description)"
     )
     await conn.executeAsync({
       $name: data.name,
       $quantity: data.quantity,
       $price: data.price,
+      $min_quantity: normalizeMinQuantity(data.minQuantity),
       $image_url: data.imageUrl,
       $description: data.description
     })
@@ -43,6 +52,7 @@ export function useStockBoxDatabase() {
         products.name,
         products.price,
         products.quantity,
+        products.min_quantity as minQuantity,
         products.image_url as imageUrl,
         products.description,
         products.created_at,
@@ -66,6 +76,7 @@ export function useStockBoxDatabase() {
         products.name,
         products.price,
         products.quantity,
+        products.min_quantity as minQuantity,
         products.image_url as imageUrl,
         products.description,
         products.created_at,
@@ -80,10 +91,11 @@ export function useStockBoxDatabase() {
   async function update(id: number, data: StockBoxCreate) {
     const conn = await database.prepareAsync(
       `UPDATE products
-       SET name = $name, quantity = $quantity, price = $price, image_url = $image_url,
-           description = $description, updated_at = CURRENT_TIMESTAMP
+       SET name = $name, quantity = $quantity, price = $price, min_quantity = $min_quantity,
+           image_url = $image_url, description = $description, updated_at = CURRENT_TIMESTAMP
        WHERE id = $id
          AND (name IS NOT $name OR quantity IS NOT $quantity OR price IS NOT $price
+              OR min_quantity IS NOT $min_quantity
               OR image_url IS NOT $image_url OR description IS NOT $description)`
     )
     await conn.executeAsync({
@@ -91,9 +103,18 @@ export function useStockBoxDatabase() {
       $name: data.name,
       $quantity: data.quantity,
       $price: data.price,
+      $min_quantity: normalizeMinQuantity(data.minQuantity),
       $image_url: data.imageUrl,
       $description: data.description
     })
+  }
+
+  // Atualiza somente o estoque mínimo do produto.
+  async function updateMinQuantity(id: number, minQuantity: number) {
+    await database.runAsync(
+      "UPDATE products SET min_quantity = $min_quantity, updated_at = CURRENT_TIMESTAMP WHERE id = $id AND min_quantity IS NOT $min_quantity",
+      { $id: id, $min_quantity: normalizeMinQuantity(minQuantity) }
+    )
   }
 
   // Exclui o produto do banco.
@@ -127,6 +148,7 @@ export function useStockBoxDatabase() {
     getLastUpdatedAt,
     getById,
     update,
+    updateMinQuantity,
     remove,
     registerEntry,
     registerExit

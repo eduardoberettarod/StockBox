@@ -131,6 +131,55 @@ export const styles = StyleSheet.create({
     fontFamily: fonts.regular,
   },
 
+  // Estoque mínimo
+  minCard: {
+    backgroundColor: colors.onyx,
+    borderWidth: 1,
+    borderColor: colors.gray[700],
+    borderRadius: 24,
+    padding: 18,
+    gap: 14,
+  },
+  minHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+  },
+  minInfo: {
+    flex: 1,
+    minWidth: 0,
+    gap: 4,
+  },
+  minEditButton: {
+    padding: 10,
+    borderWidth: 1,
+    borderColor: colors.gray[700],
+    borderRadius: 999,
+  },
+  minEditor: {
+    gap: 10,
+  },
+  minInput: {
+    color: colors.white,
+    fontSize: 16,
+    borderRadius: 6,
+    backgroundColor: colors.gray[900],
+    borderWidth: 1,
+    borderColor: colors.gray[800],
+    padding: 15,
+    fontFamily: fonts.regular,
+  },
+  minAction: {
+    flex: 1,
+    paddingVertical: 14,
+  },
+  minOutlined: {
+    borderWidth: 1,
+    borderColor: colors.gray[700],
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+
   // Descrição
   descriptionCard: {
     backgroundColor: colors.onyx,
