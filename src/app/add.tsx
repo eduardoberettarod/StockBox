@@ -1,4 +1,4 @@
-import { View, Text, ScrollView, Alert } from 'react-native'
+import { View, Text, ScrollView } from 'react-native'
 import { useState, useCallback } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useFocusEffect } from 'expo-router'
@@ -17,6 +17,7 @@ import Button from '@/components/Button'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useStockBoxDatabase, StockBoxResponse } from '@/database/useStockBoxDatabase'
 import Scroll from '@/components/Scroll';
+import { useAlert } from '@/contexts/AlertContext'
 
 export default function Add() {
   const [productName, setProductName] = useState('')
@@ -28,6 +29,7 @@ export default function Add() {
 
   const params = useLocalSearchParams<{ id?: string }>()
   const stockBoxDatabase = useStockBoxDatabase()
+  const { showAlert } = useAlert()
   const isEditing = !!params.id
 
   async function loadProduct() {
@@ -43,7 +45,7 @@ export default function Add() {
           setImage(product.imageUrl)
         }
       } catch (error) {
-        Alert.alert("Erro", "Falha ao carregar o produto.")
+        showAlert({ variant: "error", title: "Erro", message: "Falha ao carregar o produto." })
         console.log(error)
       } finally {
         setIsLoading(false)
@@ -89,7 +91,11 @@ export default function Add() {
     try {
       const permission = await ImagePicker.requestCameraPermissionsAsync()
       if (!permission.granted) {
-        return Alert.alert("Permissão necessária", "Permita o acesso à câmera nas configurações para tirar a foto.")
+        return showAlert({
+          variant: "warning",
+          title: "Permissão necessária",
+          message: "Permita o acesso à câmera nas configurações para tirar a foto."
+        })
       }
 
       const result = await ImagePicker.launchCameraAsync({
@@ -100,7 +106,7 @@ export default function Add() {
 
       setImage(await getDurableUri(result.assets[0], true))
     } catch (error) {
-      Alert.alert("Erro", "Falha ao abrir a câmera.")
+      showAlert({ variant: "error", title: "Erro", message: "Falha ao abrir a câmera." })
       console.log(error)
     }
   }
@@ -115,21 +121,23 @@ export default function Add() {
 
       setImage(await getDurableUri(result.assets[0], false))
     } catch (error) {
-      Alert.alert("Erro", "Falha ao abrir a galeria.")
+      showAlert({ variant: "error", title: "Erro", message: "Falha ao abrir a galeria." })
       console.log(error)
     }
   }
 
   function chooseImage() {
-    Alert.alert(
-      "Imagem do produto",
-      "Deseja tirar uma foto ou escolher uma imagem da galeria?",
-      [
+    showAlert({
+      variant: "info",
+      icon: "image",
+      title: "Imagem do produto",
+      message: "Deseja tirar uma foto ou escolher uma imagem da galeria?",
+      buttons: [
         { text: "Tirar foto", onPress: pickFromCamera },
         { text: "Galeria", onPress: pickFromGallery },
-        { text: "Cancelar", style: "cancel" }
+        { text: "Cancelar", variant: "secondary" }
       ]
-    )
+    })
   }
 
   function userSave() {
@@ -142,7 +150,7 @@ export default function Add() {
       value === null ||
       value <= 0
     ) {
-      return Alert.alert("Atenção!", "Preencha os todos os campos.")
+      return showAlert({ variant: "warning", title: "Atenção!", message: "Preencha os todos os campos." })
     }
 
     if (isEditing) {
@@ -161,13 +169,15 @@ export default function Add() {
         price: Number(value),
         imageUrl: image
       })
-      Alert.alert("Sucesso", "Produto cadastrado com sucesso.", [
-        {
-          text: "OK", onPress: () => router.back()
-        }
-      ])
+      showAlert({
+        variant: "success",
+        title: "Item cadastrado",
+        message: "Um novo item foi cadastrado com sucesso.",
+        buttons: [{ text: "OK", onPress: () => router.back() }],
+        onDismiss: () => router.back()
+      })
     } catch (error) {
-      Alert.alert("Erro", "Falha ao cadastrar novo produto.")
+      showAlert({ variant: "error", title: "Erro", message: "Falha ao cadastrar novo produto." })
       console.log(error)
     }
   }
@@ -181,13 +191,15 @@ export default function Add() {
         price: Number(value),
         imageUrl: image
       })
-      Alert.alert("Sucesso", "Produto atualizado com sucesso.", [
-        {
-          text: "OK", onPress: () => router.back()
-        }
-      ])
+      showAlert({
+        variant: "success",
+        title: "Item editado",
+        message: "O item foi editado com sucesso.",
+        buttons: [{ text: "OK", onPress: () => router.back() }],
+        onDismiss: () => router.back()
+      })
     } catch (error) {
-      Alert.alert("Erro", "Falha ao atualizar o produto.")
+      showAlert({ variant: "error", title: "Erro", message: "Falha ao atualizar o produto." })
       console.log(error)
     }
   }

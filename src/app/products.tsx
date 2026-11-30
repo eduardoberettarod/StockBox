@@ -1,4 +1,4 @@
-import { View, Alert } from "react-native";
+import { View } from "react-native";
 
 import { useState, useCallback, useMemo } from "react";
 
@@ -9,6 +9,8 @@ import { router, useFocusEffect } from "expo-router";
 import { styles } from "./style";
 
 import { colors } from "@/theme/colors";
+
+import { useAlert } from "@/contexts/AlertContext";
 
 // components
 import HomeHeader from "@/components/HomeHeader";
@@ -22,6 +24,7 @@ export default function Products() {
   const insets = useSafeAreaInsets();
 
   const stockBoxDatabase = useStockBoxDatabase();
+  const { showAlert } = useAlert();
 
   const [products, setProducts] = useState<CardProps[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -41,7 +44,7 @@ export default function Products() {
         imageUrl: item.imageUrl,
       }));
     } catch (error) {
-      Alert.alert("Erro", "Falha ao carregar os produtos.");
+      showAlert({ variant: "error", title: "Erro", message: "Falha ao carregar os produtos." });
       console.log(error);
 
       return [];

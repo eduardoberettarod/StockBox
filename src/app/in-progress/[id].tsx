@@ -1,4 +1,4 @@
-import { View, Text, Alert, StyleSheet, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { router, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { Image } from "expo-image";
 import { Feather } from "@expo/vector-icons";
@@ -7,6 +7,7 @@ import { useState, useCallback } from "react";
 import { styles } from "./style";
 import { colors } from "@/theme/colors";
 import { formatBRL, formatNumber } from "@/utils/stock";
+import { useAlert } from "@/contexts/AlertContext";
 import { useStockBoxDatabase, StockBoxResponse } from "@/database/useStockBoxDatabase";
 
 // components
@@ -20,6 +21,7 @@ import MovementModal from "@/components/MovementModal";
 export default function InProgress() {
   const params = useLocalSearchParams<{ id: string }>();
   const stockBoxDatabase = useStockBoxDatabase();
+  const { showAlert } = useAlert();
   const [product, setProduct] = useState<StockBoxResponse | null>(null);
   const [movement, setMovement] = useState<MovementType | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -31,7 +33,7 @@ export default function InProgress() {
         setProduct(data);
       }
     } catch (error) {
-      Alert.alert("Erro", "Falha ao carregar o produto.");
+      showAlert({ variant: "error", title: "Erro", message: "Falha ao carregar o produto." });
       console.log(error);
     }
   }
@@ -59,15 +61,48 @@ export default function InProgress() {
       setMovement(null);
     } catch (error) {
       const insufficient = error instanceof Error && error.message === "INSUFFICIENT_STOCK";
-      Alert.alert(
-        insufficient ? "Estoque insuficiente" : "Erro",
-        insufficient
+      // Fecha a janela de quantidade antes, para não abrir dois modais ao mesmo tempo
+      setMovement(null);
+      showAlert({
+        variant: insufficient ? "warning" : "error",
+        title: insufficient ? "Estoque insuficiente" : "Erro",
+        message: insufficient
           ? "A quantidade informada é maior que o estoque disponível."
           : "Falha ao registrar a movimentação."
-      );
+      });
       console.log(error);
     } finally {
       setIsSaving(false);
+    }
+  }
+
+  // Pergunta se o usuário tem certeza antes de excluir
+  function confirmDelete() {
+    showAlert({
+      variant: "delete",
+      title: "Excluir item",
+      message: `Tem certeza que deseja excluir ${product?.name ? `"${product.name}"` : "este item"}? Essa ação não pode ser desfeita.`,
+      buttons: [
+        { text: "Cancelar", variant: "secondary" },
+        { text: "Excluir", variant: "danger", onPress: handleDelete }
+      ]
+    });
+  }
+
+  // Exclui o item e avisa que deu certo
+  async function handleDelete() {
+    try {
+      await stockBoxDatabase.remove(Number(params.id));
+      showAlert({
+        variant: "success",
+        title: "Item excluído",
+        message: "O item foi excluído com sucesso.",
+        buttons: [{ text: "OK", onPress: () => router.back() }],
+        onDismiss: () => router.back()
+      });
+    } catch (error) {
+      showAlert({ variant: "error", title: "Erro", message: "Falha ao excluir o produto." });
+      console.log(error);
     }
   }
 
@@ -192,6 +227,7 @@ export default function InProgress() {
             style={styles.deleteButton}
             activeOpacity={0.8}
             accessibilityLabel="Excluir item"
+            onPress={confirmDelete}
           >
             <Feather name="trash-2" size={20} color={colors.red[400]} />
           </TouchableOpacity>

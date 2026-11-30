@@ -81,6 +81,11 @@ export function useStockBoxDatabase() {
     })
   }
 
+  // Exclui o produto do banco.
+  async function remove(id: number) {
+    await database.runAsync("DELETE FROM products WHERE id = $id", { $id: id })
+  }
+
   // Registra a entrada de produtos: soma a quantidade ao estoque atual.
   async function registerEntry(id: number, amount: number) {
     await database.runAsync(
@@ -106,6 +111,7 @@ export function useStockBoxDatabase() {
     listBySavedValue,
     getById,
     update,
+    remove,
     registerEntry,
     registerExit
   }

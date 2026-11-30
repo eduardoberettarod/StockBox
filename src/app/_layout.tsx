@@ -8,6 +8,7 @@ import { useFonts } from "expo-font";
 import { migrate } from "@/database/migrate";
 import { colors } from "@/theme/colors";
 import { fontAssets } from "@/theme/fonts";
+import { AlertProvider } from "@/contexts/AlertContext";
 
 //components
 import Loading from "@/components/Loading";
@@ -31,14 +32,16 @@ export default function Layout() {
         onInit={migrate}
         useSuspense
       >
-        <View style={{ flex: 1, backgroundColor: colors.black }}>
-          <Stack screenOptions={{
-            headerShown: false,
-            statusBarHidden: true,
-            contentStyle: { backgroundColor: colors.black }
-          }} />
-          <TabBar />
-        </View>
+        <AlertProvider>
+          <View style={{ flex: 1, backgroundColor: colors.black }}>
+            <Stack screenOptions={{
+              headerShown: false,
+              statusBarHidden: true,
+              contentStyle: { backgroundColor: colors.black }
+            }} />
+            <TabBar />
+          </View>
+        </AlertProvider>
       </SQLiteProvider>
     </Suspense>
   )

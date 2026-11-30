@@ -1,6 +1,8 @@
-import { View, Alert } from "react-native";
+import { View } from "react-native";
 import { useState, useCallback, useMemo } from "react";
 import { useFocusEffect } from "expo-router";
+
+import { useAlert } from "@/contexts/AlertContext";
 
 import { StockBoxResponse, useStockBoxDatabase } from "@/database/useStockBoxDatabase";
 import { buildSummary, formatBRL, formatNumber } from "@/utils/stock";
@@ -16,6 +18,7 @@ import { colors } from "@/theme/colors";
 
 export default function Index() {
   const stockBoxDatabase = useStockBoxDatabase();
+  const { showAlert } = useAlert();
   const [products, setProducts] = useState<StockBoxResponse[]>([]);
 
   useFocusEffect(
@@ -24,7 +27,7 @@ export default function Index() {
         try {
           setProducts(await stockBoxDatabase.listBySavedValue());
         } catch (error) {
-          Alert.alert("Erro", "Falha ao carregar os produtos.");
+          showAlert({ variant: "error", title: "Erro", message: "Falha ao carregar os produtos." });
           console.log(error);
         }
       })();
