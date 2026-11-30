@@ -81,10 +81,32 @@ export function useStockBoxDatabase() {
     })
   }
 
+  // Registra a entrada de produtos: soma a quantidade ao estoque atual.
+  async function registerEntry(id: number, amount: number) {
+    await database.runAsync(
+      "UPDATE products SET quantity = quantity + $amount WHERE id = $id",
+      { $id: id, $amount: amount }
+    )
+  }
+
+  // Registra a saída de produtos: subtrai do estoque, sem permitir que fique negativo.
+  async function registerExit(id: number, amount: number) {
+    const result = await database.runAsync(
+      "UPDATE products SET quantity = quantity - $amount WHERE id = $id AND quantity >= $amount",
+      { $id: id, $amount: amount }
+    )
+
+    if (result.changes === 0) {
+      throw new Error("INSUFFICIENT_STOCK")
+    }
+  }
+
   return {
     create,
     listBySavedValue,
     getById,
-    update
+    update,
+    registerEntry,
+    registerExit
   }
 }

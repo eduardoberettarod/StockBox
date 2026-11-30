@@ -14,11 +14,15 @@ import Scroll from "@/components/Scroll";
 import Header from "@/components/Header";
 import Gradient from "@/components/Gradient";
 import Button from "@/components/Button";
+import MovementCard, { MovementType } from "@/components/MovementCard";
+import MovementModal from "@/components/MovementModal";
 
 export default function InProgress() {
   const params = useLocalSearchParams<{ id: string }>();
   const stockBoxDatabase = useStockBoxDatabase();
   const [product, setProduct] = useState<StockBoxResponse | null>(null);
+  const [movement, setMovement] = useState<MovementType | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
 
   async function loadProduct() {
     try {
@@ -37,6 +41,35 @@ export default function InProgress() {
       loadProduct();
     }, [params.id])
   );
+
+  // Registra a entrada ou a saída informada no modal e recarrega o produto
+  async function handleMovement(amount: number) {
+    if (!movement || !params.id) return;
+
+    try {
+      setIsSaving(true);
+
+      if (movement === "entry") {
+        await stockBoxDatabase.registerEntry(Number(params.id), amount);
+      } else {
+        await stockBoxDatabase.registerExit(Number(params.id), amount);
+      }
+
+      await loadProduct();
+      setMovement(null);
+    } catch (error) {
+      const insufficient = error instanceof Error && error.message === "INSUFFICIENT_STOCK";
+      Alert.alert(
+        insufficient ? "Estoque insuficiente" : "Erro",
+        insufficient
+          ? "A quantidade informada é maior que o estoque disponível."
+          : "Falha ao registrar a movimentação."
+      );
+      console.log(error);
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   const quantity = product?.quantity || 0;
   const price = product?.price || 0;
@@ -130,6 +163,12 @@ export default function InProgress() {
           </View>
         </View>
 
+        {/* Movimentação de estoque */}
+        <View style={{ flexDirection: "row", gap: 12 }}>
+          <MovementCard type="entry" onPress={() => setMovement("entry")} />
+          <MovementCard type="exit" onPress={() => setMovement("exit")} />
+        </View>
+
         {/* Descrição */}
         <View style={styles.descriptionCard}>
           <Text style={styles.cardTitle}>Descrição</Text>
@@ -158,6 +197,16 @@ export default function InProgress() {
           </TouchableOpacity>
         </View>
       </View>
+
+      <MovementModal
+        visible={movement !== null}
+        type={movement ?? "entry"}
+        productName={product?.name}
+        currentStock={quantity}
+        loading={isSaving}
+        onClose={() => setMovement(null)}
+        onConfirm={handleMovement}
+      />
     </Scroll>
   );
 }
