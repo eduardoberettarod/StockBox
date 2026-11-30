@@ -3,7 +3,6 @@ import { colors } from "@/theme/colors";
 import { fonts } from "@/theme/fonts";
 
 export const styles = StyleSheet.create({
-  // Mesmo espaçamento e rótulo do componente Input
   container: {
     width: 'auto',
     flex: 1,
@@ -23,25 +22,12 @@ export const styles = StyleSheet.create({
     backgroundColor: colors.gray[900],
     borderWidth: 1,
     borderColor: colors.gray[800],
-    padding: 15,
-    borderStyle: 'dashed'
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    minHeight: 52
   },
   buttonSelected: {
     borderColor: colors.orange[600]
-  },
-  // Mesmo par de variações de ícone do StatCard
-  icon: {
-    borderWidth: 1,
-    padding: 10,
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.onyx,
-    borderColor: colors.gray[700]
-  },
-  iconSelected: {
-    backgroundColor: colors.orange[600],
-    borderColor: colors.orange[700]
   },
   content: {
     flex: 1,
@@ -49,7 +35,7 @@ export const styles = StyleSheet.create({
   },
   title: {
     color: colors.gray[200],
-    fontSize: 16,
+    fontSize: 14,
     fontFamily: fonts.medium
   },
   titleSelected: {
