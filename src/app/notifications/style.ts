@@ -13,13 +13,7 @@ export const styles = StyleSheet.create({
   iconButton: {
     overflow: 'hidden',
     borderRadius: 44,
-    borderWidth: 1,
-    borderColor: colors.gray[700]
-  },
-  iconBlur: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 14
+    padding: 20
   },
 
   // Cards
@@ -79,7 +73,27 @@ export const styles = StyleSheet.create({
   },
   buttonOutlined: {
     borderWidth: 1,
-    borderColor: colors.gray[700],
+    borderColor: colors.gray[800],
+    shadowOpacity: 0,
+    elevation: 0
+  },
+
+  actionsRow: {
+    flexDirection: 'row',
+    gap: 8
+  },
+  actionButton: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 16
+  },
+  actionButtonText: {
+    fontSize: 14
+  },
+  buttonDanger: {
+    borderWidth: 1,
+    borderColor: colors.red[900],
     shadowOpacity: 0,
     elevation: 0
   },

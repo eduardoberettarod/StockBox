@@ -16,9 +16,10 @@ const categories: Record<NotificationCategory, { label: string; icon: keyof type
 type NotificationItemProps = {
   item: NotificationRecord & { productDeleted: boolean }
   onPress: () => void
+  onDelete: () => void
 }
 
-export default function NotificationItem({ item, onPress }: NotificationItemProps) {
+export default function NotificationItem({ item, onPress, onDelete }: NotificationItemProps) {
   const category = categories[item.category]
 
   return (
@@ -52,6 +53,16 @@ export default function NotificationItem({ item, onPress }: NotificationItemProp
           )}
         </View>
       </View>
+
+      <TouchableOpacity
+        style={styles.deleteButton}
+        activeOpacity={0.8}
+        hitSlop={8}
+        accessibilityLabel={`Excluir notificação: ${item.title}`}
+        onPress={onDelete}
+      >
+        <Feather name="trash-2" size={16} color={colors.gray[500]} />
+      </TouchableOpacity>
     </TouchableOpacity>
   )
 }

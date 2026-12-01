@@ -6,7 +6,6 @@ import { fonts } from "@/theme/fonts";
 export const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    alignItems: 'center',
     gap: 14,
     padding: 18,
     backgroundColor: colors.onyx,
@@ -21,6 +20,7 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 9,
     borderRadius: 12,
+    alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.onyx,
@@ -30,10 +30,15 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 9,
     borderRadius: 12,
+    alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: colors.onyx,
     borderColor: colors.gray[800]
+  },
+  deleteButton: {
+    alignSelf: 'flex-start',
+    padding: 4
   },
   content: {
     flex: 1,

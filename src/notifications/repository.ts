@@ -148,6 +148,16 @@ export async function markAllNotificationsRead(database: SQLiteDatabase) {
   await database.runAsync("UPDATE notifications SET read = 1 WHERE read = 0")
 }
 
+// Exclusão do histórico: mexe somente na tabela notifications. O controle de duplicidade (stock_alerts),
+// o estoque e os produtos são independentes e não são tocados.
+export async function deleteNotification(database: SQLiteDatabase, id: number) {
+  await database.runAsync("DELETE FROM notifications WHERE id = $id", { $id: id })
+}
+
+export async function deleteAllNotifications(database: SQLiteDatabase) {
+  await database.runAsync("DELETE FROM notifications")
+}
+
 // ---------- Preferências ----------
 
 type PreferencesRow = {

@@ -5,6 +5,8 @@ import { useSQLiteContext } from "expo-sqlite"
 import { subscribeNotificationChanges, emitNotificationChange } from "./events"
 import {
   countUnreadNotifications,
+  deleteAllNotifications,
+  deleteNotification,
   getExistingProductIds,
   getPreferences,
   listNotifications,
@@ -67,8 +69,20 @@ export function useNotificationsDatabase() {
       emitNotificationChange()
     }
 
+    async function remove(id: number) {
+      await deleteNotification(database, id)
+      emitNotificationChange()
+    }
+
+    async function clearAll() {
+      await deleteAllNotifications(database)
+      emitNotificationChange()
+    }
+
     return {
       list,
+      remove,
+      clearAll,
       markAsRead,
       markAllAsRead,
       getPreferences: () => getPreferences(database),

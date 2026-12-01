@@ -49,6 +49,7 @@ export default function Notifications() {
   // Atualiza a lista quando algo muda com a tela aberta (nova notificação, marcada como lida).
   useEffect(() => subscribeNotificationChanges(load), [load]);
 
+  const hasItems = items.length > 0;
   const unreadCount = items.filter((item) => !item.read).length;
 
   async function handlePress(item: Item) {
@@ -82,6 +83,45 @@ export default function Notifications() {
     }
   }
 
+  // Exclui só do histórico: estoque, produto e controle de alertas não são alterados.
+  async function handleDelete(item: Item) {
+    const previous = items;
+    setItems((current) => current.filter((entry) => entry.id !== item.id));
+
+    try {
+      await notifications.remove(item.id);
+    } catch (error) {
+      setItems(previous);
+      showAlert({ variant: "error", title: "Erro", message: "Falha ao excluir a notificação." });
+      console.log(error);
+    }
+  }
+
+  function confirmClearAll() {
+    showAlert({
+      variant: "delete",
+      title: "Limpar notificações",
+      message: "Tem certeza que deseja excluir todo o histórico de notificações? Essa ação não pode ser desfeita e não altera o seu estoque.",
+      buttons: [
+        { text: "Cancelar", variant: "secondary" },
+        { text: "Limpar tudo", variant: "danger", onPress: handleClearAll }
+      ]
+    });
+  }
+
+  async function handleClearAll() {
+    const previous = items;
+    setItems([]);
+
+    try {
+      await notifications.clearAll();
+    } catch (error) {
+      setItems(previous);
+      showAlert({ variant: "error", title: "Erro", message: "Falha ao limpar as notificações." });
+      console.log(error);
+    }
+  }
+
   return (
     <Scroll includeBottomInset={false}>
       <Header
@@ -93,9 +133,7 @@ export default function Notifications() {
             accessibilityLabel="Configurações de notificações"
             onPress={() => router.push("/notifications/settings")}
           >
-            <BlurView style={styles.iconBlur} tint={"dark"} pointerEvents="none" intensity={80}>
               <Feather name="settings" size={20} color={colors.gray[100]} />
-            </BlurView>
           </TouchableOpacity>
         }
       />
@@ -118,15 +156,29 @@ export default function Notifications() {
           </View>
         )}
 
-        {unreadCount > 0 && (
-          <Button
-            title="Marcar todas como lidas"
-            textColor={colors.gray[300]}
-            color={colors.onyx}
-            style={[styles.button, styles.buttonOutlined]}
-            activeOpacity={0.8}
-            onPress={handleMarkAll}
-          />
+        {hasItems && (
+          <View style={styles.actionsRow}>
+            {unreadCount > 0 && (
+              <Button
+                title="Marcar como lidas"
+                textColor={colors.gray[300]}
+                color={colors.onyx}
+                textStyle={styles.actionButtonText}
+                style={[styles.buttonOutlined, styles.actionButton]}
+                activeOpacity={0.8}
+                onPress={handleMarkAll}
+              />
+            )}
+            <Button
+              title="Limpar tudo"
+              textColor={colors.red[600]}
+              color={colors.onyx}
+              textStyle={styles.actionButtonText}
+              style={[styles.buttonDanger, styles.actionButton]}
+              activeOpacity={0.8}
+              onPress={confirmClearAll}
+            />
+          </View>
         )}
 
         {loaded && items.length === 0 ? (
@@ -141,7 +193,12 @@ export default function Notifications() {
           </View>
         ) : (
           items.map((item) => (
-            <NotificationItem key={item.id} item={item} onPress={() => handlePress(item)} />
+            <NotificationItem
+              key={item.id}
+              item={item}
+              onPress={() => handlePress(item)}
+              onDelete={() => handleDelete(item)}
+            />
           ))
         )}
       </View>

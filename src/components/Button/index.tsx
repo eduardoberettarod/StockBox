@@ -1,5 +1,6 @@
 import {
   StyleProp,
+  TextStyle,
   ViewStyle,
   Text,
   TouchableOpacity,
@@ -13,6 +14,7 @@ type ButtonProps = TouchableOpacityProps & {
   color: string,
   textColor: string,
   style?: StyleProp<ViewStyle>,
+  textStyle?: StyleProp<TextStyle>,
 }
 
 export default function Button({
@@ -20,6 +22,7 @@ export default function Button({
   color,
   textColor,
   style,
+  textStyle,
   ...rest
 }: ButtonProps) {
   return (
@@ -31,7 +34,7 @@ export default function Button({
       ]}
       {...rest}
     >
-      <Text style={[styles.text, { color: textColor }]}>
+      <Text style={[styles.text, { color: textColor }, textStyle]}>
         {title}
       </Text>
     </TouchableOpacity>
