@@ -14,6 +14,7 @@ import { AlertProvider } from "@/contexts/AlertContext";
 //components
 import Loading from "@/components/Loading";
 import TabBar from "@/components/TabBar";
+import NotificationsBootstrap from "@/components/NotificationsBootstrap";
 
 export default function Layout() {
   const [fontsLoaded, fontError] = useFonts(fontAssets);
@@ -42,6 +43,7 @@ export default function Layout() {
                 contentStyle: { backgroundColor: colors.black }
               }} />
               <TabBar />
+              <NotificationsBootstrap />
             </View>
           </AlertProvider>
         </SQLiteProvider>

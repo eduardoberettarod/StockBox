@@ -1,5 +1,7 @@
 import { useSQLiteContext } from "expo-sqlite";
 
+import { handleProductRemoved, handleStockChange } from "@/notifications/notificationService";
+
 export type StockBoxCreate = {
   name: string,
   quantity: number,
@@ -34,7 +36,7 @@ export function useStockBoxDatabase() {
     const conn = await database.prepareAsync(
       "INSERT INTO products (name, quantity, price, min_quantity, image_url, description) VALUES ($name, $quantity, $price, $min_quantity, $image_url, $description)"
     )
-    await conn.executeAsync({
+    const result = await conn.executeAsync({
       $name: data.name,
       $quantity: data.quantity,
       $price: data.price,
@@ -43,6 +45,16 @@ export function useStockBoxDatabase() {
       $description: data.description
     })
 
+    void handleStockChange(database, result.lastInsertRowId, { kind: "create" })
+  }
+
+  // Estoque atual, lido antes de uma alteração para comparar com o valor novo (alterações importantes).
+  async function getQuantity(id: number) {
+    const row = await database.getFirstAsync<{ quantity: number }>(
+      "SELECT quantity FROM products WHERE id = $id",
+      { $id: id }
+    )
+    return row?.quantity ?? 0
   }
 
   function listBySavedValue() {
@@ -89,6 +101,7 @@ export function useStockBoxDatabase() {
   }
 
   async function update(id: number, data: StockBoxCreate) {
+    const previousQuantity = await getQuantity(id)
     const conn = await database.prepareAsync(
       `UPDATE products
        SET name = $name, quantity = $quantity, price = $price, min_quantity = $min_quantity,
@@ -107,6 +120,8 @@ export function useStockBoxDatabase() {
       $image_url: data.imageUrl,
       $description: data.description
     })
+
+    void handleStockChange(database, id, { kind: "manual", previousQuantity })
   }
 
   // Atualiza somente o estoque mínimo do produto.
@@ -115,23 +130,31 @@ export function useStockBoxDatabase() {
       "UPDATE products SET min_quantity = $min_quantity, updated_at = CURRENT_TIMESTAMP WHERE id = $id AND min_quantity IS NOT $min_quantity",
       { $id: id, $min_quantity: normalizeMinQuantity(minQuantity) }
     )
+
+    void handleStockChange(database, id, { kind: "min" })
   }
 
   // Exclui o produto do banco.
   async function remove(id: number) {
     await database.runAsync("DELETE FROM products WHERE id = $id", { $id: id })
+
+    void handleProductRemoved(database, id)
   }
 
   // Registra a entrada de produtos: soma a quantidade ao estoque atual.
   async function registerEntry(id: number, amount: number) {
+    const previousQuantity = await getQuantity(id)
     await database.runAsync(
       "UPDATE products SET quantity = quantity + $amount, updated_at = CURRENT_TIMESTAMP WHERE id = $id",
       { $id: id, $amount: amount }
     )
+
+    void handleStockChange(database, id, { kind: "entry", previousQuantity })
   }
 
   // Registra a saída de produtos: subtrai do estoque, sem permitir que fique negativo.
   async function registerExit(id: number, amount: number) {
+    const previousQuantity = await getQuantity(id)
     const result = await database.runAsync(
       "UPDATE products SET quantity = quantity - $amount, updated_at = CURRENT_TIMESTAMP WHERE id = $id AND quantity >= $amount",
       { $id: id, $amount: amount }
@@ -140,6 +163,8 @@ export function useStockBoxDatabase() {
     if (result.changes === 0) {
       throw new Error("INSUFFICIENT_STOCK")
     }
+
+    void handleStockChange(database, id, { kind: "exit", previousQuantity })
   }
 
   return {

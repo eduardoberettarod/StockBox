@@ -25,6 +25,7 @@ export default function TabBar() {
   const isFullScreenPage =
     pathname === '/add' ||
     pathname.startsWith('/in-progress/') ||
+    pathname.startsWith('/notifications') ||
     (pathname.startsWith('/screen/History/') && pathname !== '/screen/History')
 
   if (isFullScreenPage) {

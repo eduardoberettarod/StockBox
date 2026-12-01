@@ -27,6 +27,13 @@
       "./plugins/with-android-ndk-path",
       "expo-font",
       [
+        "expo-notifications",
+        {
+          "color": "#e66a00",
+          "defaultChannel": "stock-alerts"
+        }
+      ],
+      [
         "expo-image-picker",
         {
           "photosPermission": "O StockBox precisa acessar suas fotos para escolher a imagem do produto.",

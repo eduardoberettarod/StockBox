@@ -1,3 +1,4 @@
+import { ReactNode } from 'react'
 import { View, Text, TouchableOpacity } from 'react-native'
 import { router } from 'expo-router'
 
@@ -9,9 +10,11 @@ import { colors } from '@/theme/colors'
 
 type HeaderProps = {
   title: string
+  // Conteúdo opcional alinhado à direita (ex.: botão de ação)
+  right?: ReactNode
 }
 
-export default function Header({ title, ...rest }: HeaderProps) {
+export default function Header({ title, right, ...rest }: HeaderProps) {
   return (
     <View style={styles.container}>
 
@@ -36,6 +39,8 @@ export default function Header({ title, ...rest }: HeaderProps) {
           {title}
         </Text>
       </View>
+
+      {right}
 
     </View>
   )

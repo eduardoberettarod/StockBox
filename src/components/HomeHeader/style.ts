@@ -8,6 +8,11 @@ export const styles = StyleSheet.create({
     color: colors.white,
     fontWeight: 700
   },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between'
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
