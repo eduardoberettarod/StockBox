@@ -30,7 +30,7 @@ type Props<ItemT> = FlatListProps<ItemT> & {
 
 export default function List<T>({
   title,
-  emptyMessage = "Nenhum item encontrado",
+  emptyMessage = "Nenhum produto encontrado.",
   containerStyle,
   data,
   renderItem,
@@ -60,11 +60,7 @@ export default function List<T>({
         keyExtractor={(item, index) => (item as any).id || `${index}`}
         contentContainerStyle={styles.listContent}
         ItemSeparatorComponent={() => <Separator color={colors.gray[800]} />}
-        ListEmptyComponent={() =>
-          <View style={{ flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-            <Feather name="codepen" color={colors.gray[800]} size={72} />
-            <Text style={{ color: colors.gray[800], fontSize: 16 }}>Nenhum produto encontrado.</Text>
-          </View>}
+        ListEmptyComponent={() => <Text style={styles.empty}>{emptyMessage}</Text>}
         {...rest}
       />
     </View>

@@ -9,14 +9,16 @@ export const styles = StyleSheet.create({
   listContent: {
     paddingBottom: 72
   },
+  // Mesmo título do cabeçalho do Dashboard
   title: {
     fontSize: 32,
     color: colors.white,
+    fontWeight: 700
   },
   empty: {
     fontSize: 14,
-    color: colors.gray[600],
-    flex: 1,
+    color: colors.gray[500],
+    fontFamily: fonts.regular,
     textAlign: 'center',
     paddingTop: 24
   },

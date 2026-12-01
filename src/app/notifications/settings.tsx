@@ -129,7 +129,7 @@ export default function NotificationSettings() {
         <View style={styles.card}>
           <SwitchRow
             title="Notificações do dispositivo"
-            description="Receba os avisos fora do app. A permissão do sistema é solicitada ao ativar."
+            description="Receba os avisos fora do app."
             value={preferences.pushEnabled}
             onValueChange={togglePush}
           />
@@ -137,7 +137,7 @@ export default function NotificationSettings() {
           {permissionRevoked && (
             <View style={styles.section}>
               <Text style={styles.cardText}>
-                A permissão foi desativada nas configurações do aparelho. Enquanto isso, os avisos aparecem apenas na central do app.
+                A permissão foi desativada nas configurações do aparelho. Os avisos aparecem apenas na central do app.
               </Text>
               <Button
                 title="Abrir configurações do aparelho"
@@ -216,8 +216,8 @@ export default function NotificationSettings() {
 
           <Text style={styles.hint}>
             {preferences.summaryFrequency !== "off" && !pushActive
-              ? "O resumo só é enviado com as notificações do dispositivo ativadas e permitidas pelo sistema."
-              : "O resumo usa os números do seu estoque na última vez que o app foi usado, e o horário pode variar alguns minutos conforme o sistema."}
+              ? "O resumo só é enviado com as notificações do dispositivo ativadas e permitidas."
+              : "O resumo reflete o estoque da última vez que o app foi usado. O horário pode variar alguns minutos."}
           </Text>
         </View>
       </View>

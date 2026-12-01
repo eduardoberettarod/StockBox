@@ -14,7 +14,6 @@ import type { NotificationRecord } from "@/notifications/types";
 // components
 import Scroll from "@/components/Scroll";
 import Header from "@/components/Header";
-import Button from "@/components/Button";
 import NotificationItem from "@/components/NotificationItem";
 
 type Item = NotificationRecord & { productDeleted: boolean };
@@ -101,7 +100,7 @@ export default function Notifications() {
     showAlert({
       variant: "delete",
       title: "Limpar notificações",
-      message: "Tem certeza que deseja excluir todo o histórico de notificações? Essa ação não pode ser desfeita e não altera o seu estoque.",
+      message: "Todo o histórico será excluído e não poderá ser recuperado. Seu estoque não é alterado.",
       buttons: [
         { text: "Cancelar", variant: "secondary" },
         { text: "Limpar tudo", variant: "danger", onPress: handleClearAll }
@@ -128,67 +127,58 @@ export default function Notifications() {
         title="Notificações"
         right={
           <TouchableOpacity
-            style={styles.iconButton}
+            style={styles.settingsButton}
             activeOpacity={0.8}
             accessibilityLabel="Configurações de notificações"
             onPress={() => router.push("/notifications/settings")}
           >
+            <BlurView style={styles.settingsBlur} tint="dark" pointerEvents="none" intensity={80}>
               <Feather name="settings" size={20} color={colors.gray[100]} />
+            </BlurView>
           </TouchableOpacity>
         }
       />
 
-      <View style={styles.content}>
+      <View style={styles.list}>
         {loaded && !pushEnabled && (
-          <View style={styles.cardOrange}>
-            <Text style={styles.cardTitle}>Notificações do dispositivo desativadas</Text>
-            <Text style={styles.cardText}>
-              Os avisos continuam aparecendo aqui dentro do app. Ative nas configurações para recebê-los também fora dele.
-            </Text>
-            <Button
-              title="Configurar"
-              textColor={colors.onyx}
-              color={colors.orange[500]}
-              style={styles.button}
+          <View style={styles.notice}>
+            <View style={styles.noticeTexts}>
+              <Text style={styles.noticeTitle}>Notificações do dispositivo desativadas</Text>
+              <Text style={styles.noticeText}>
+                Os avisos continuam aparecendo aqui. Ative para recebê-los também fora do app.
+              </Text>
+            </View>
+            <TouchableOpacity
               activeOpacity={0.8}
+              hitSlop={8}
+              accessibilityRole="button"
               onPress={() => router.push("/notifications/settings")}
-            />
+            >
+              <Text style={styles.noticeAction}>Configurar</Text>
+            </TouchableOpacity>
           </View>
         )}
 
         {hasItems && (
-          <View style={styles.actionsRow}>
-            {unreadCount > 0 && (
-              <Button
-                title="Marcar como lidas"
-                textColor={colors.gray[300]}
-                color={colors.onyx}
-                textStyle={styles.actionButtonText}
-                style={[styles.buttonOutlined, styles.actionButton]}
-                activeOpacity={0.8}
-                onPress={handleMarkAll}
-              />
+          <View style={styles.actions}>
+            {unreadCount > 0 ? (
+              <TouchableOpacity activeOpacity={0.8} hitSlop={{ right: 12 }} accessibilityRole="button" onPress={handleMarkAll}>
+                <Text style={[styles.action, styles.actionMarkAll]}>Marcar como lidas</Text>
+              </TouchableOpacity>
+            ) : (
+              <View />
             )}
-            <Button
-              title="Limpar tudo"
-              textColor={colors.red[600]}
-              color={colors.onyx}
-              textStyle={styles.actionButtonText}
-              style={[styles.buttonDanger, styles.actionButton]}
-              activeOpacity={0.8}
-              onPress={confirmClearAll}
-            />
+            <TouchableOpacity activeOpacity={0.8} hitSlop={{ left: 12 }} accessibilityRole="button" onPress={confirmClearAll}>
+              <Text style={[styles.action, styles.actionClear]}>Limpar tudo</Text>
+            </TouchableOpacity>
           </View>
         )}
 
         {loaded && items.length === 0 ? (
           <View style={styles.empty}>
-            <View style={styles.emptyIcon}>
-              <Feather name="bell-off" size={28} color={colors.gray[600]} />
-            </View>
             <Text style={styles.emptyTitle}>Nenhuma notificação</Text>
             <Text style={styles.emptyText}>
-              Alertas de estoque, resumos e alterações importantes aparecerão aqui.
+              Alertas de estoque, resumos e alterações importantes aparecem aqui.
             </Text>
           </View>
         ) : (

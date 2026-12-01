@@ -153,7 +153,7 @@ export default function Add() {
       value === null ||
       value <= 0
     ) {
-      return showAlert({ variant: "warning", title: "Atenção!", message: "Preencha os todos os campos." })
+      return showAlert({ variant: "warning", title: "Campos incompletos", message: "Preencha todos os campos." })
     }
 
     if (isEditing) {
@@ -213,7 +213,7 @@ export default function Add() {
     <Scroll style={{ flex: 1 }} includeBottomInset={false}>
 
       <Header
-        title={isEditing ? 'Editar Produto' : 'Novo Produto'}
+        title={isEditing ? 'Editar produto' : 'Novo produto'}
       />
 
       <View style={{ flex: 1, paddingTop: 12 }}>
@@ -228,7 +228,7 @@ export default function Add() {
         />
 
         <Input
-          label='Nome do Produto'
+          label='Nome do produto'
           placeholder='Título do produto'
           value={productName}
           onChangeText={setProductName}
@@ -242,7 +242,7 @@ export default function Add() {
             quantity
           />
           <CurrencyInput
-            label="Valor Unitário"
+            label="Valor unitário"
             value={value}
             onChangeValue={setValue}
             price
@@ -260,7 +260,7 @@ export default function Add() {
         />
 
         <Input
-          label='Descrição (Opcional)'
+          label='Descrição (opcional)'
           placeholder='Detalhes sobre o produto...'
           textarea
           value={description}

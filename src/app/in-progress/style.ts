@@ -57,11 +57,6 @@ export const styles = StyleSheet.create({
     padding: 24,
     gap: 18,
   },
-  totalHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
   totalContent: {
     gap: 4,
   },
@@ -145,10 +140,19 @@ export const styles = StyleSheet.create({
     alignItems: "center",
     gap: 14,
   },
+  minIcon: {
+    alignSelf: "center",
+  },
   minInfo: {
     flex: 1,
     minWidth: 0,
-    gap: 4,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  minTitle: {
+    flexShrink: 1,
   },
   minEditButton: {
     padding: 10,
@@ -162,7 +166,7 @@ export const styles = StyleSheet.create({
   minInput: {
     color: colors.white,
     fontSize: 16,
-    borderRadius: 6,
+    borderRadius: 12,
     backgroundColor: colors.gray[900],
     borderWidth: 1,
     borderColor: colors.gray[800],

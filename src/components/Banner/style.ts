@@ -12,7 +12,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
     backgroundColor: colors.gray[900],
-    borderRadius: 18,
+    borderRadius: 24,
     borderWidth: 1,
     borderColor: colors.gray[800]
   },

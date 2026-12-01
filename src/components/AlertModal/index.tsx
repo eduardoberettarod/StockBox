@@ -31,12 +31,12 @@ type Props = {
   onDismiss?: () => void
 }
 
-const VARIANTS: Record<AlertVariant, { icon: FeatherIcon; color: string }> = {
-  success: { icon: 'check-circle', color: colors.green[500] },
-  error: { icon: 'x-circle', color: colors.red[500] },
-  warning: { icon: 'alert-triangle', color: colors.orange[500] },
-  delete: { icon: 'trash-2', color: colors.red[500] },
-  info: { icon: 'info', color: colors.orange[500] },
+const VARIANTS: Record<AlertVariant, { icon: FeatherIcon; color: string; border: string }> = {
+  success: { icon: 'check-circle', color: colors.green[500], border: colors.green[800] },
+  error: { icon: 'x-circle', color: colors.red[500], border: colors.red[800] },
+  warning: { icon: 'alert-triangle', color: colors.orange[600], border: colors.orange[800] },
+  delete: { icon: 'trash-2', color: colors.red[500], border: colors.red[800] },
+  info: { icon: 'info', color: colors.orange[600], border: colors.orange[800] },
 }
 
 const BUTTONS = {
@@ -46,7 +46,7 @@ const BUTTONS = {
 }
 
 // Janela de aviso/confirmação no mesmo estilo do MovementModal.
-// Substitui o Alert nativo: ícone grande, título, mensagem e botões.
+// Substitui o Alert nativo: ícone da variante no tile dos cards, título, mensagem e botões.
 export default function AlertModal({
   visible,
   variant = 'info',
@@ -77,12 +77,13 @@ export default function AlertModal({
 
         <View style={styles.card}>
 
-          <Feather name={icon ?? config.icon} size={82} color={config.color} />
-          
+          <View style={[styles.icon, { borderColor: config.border }]}>
+            <Feather name={icon ?? config.icon} size={18} color={config.color} />
+          </View>
+
           <Text style={styles.title}>{title}</Text>
           {!!message && <Text style={styles.message}>{message}</Text>}
 
-          
           <View style={isRow ? styles.actionsRow : styles.actionsColumn}>
             {buttons.map((button, index) => {
               const { color, textColor } = BUTTONS[button.variant ?? 'primary']
@@ -99,6 +100,7 @@ export default function AlertModal({
                     isRow && styles.actionFlex,
                     isSecondary && styles.outlined,
                   ]}
+                  textStyle={styles.actionText}
                   activeOpacity={0.8}
                   onPress={() => onPressButton(button)}
                 />

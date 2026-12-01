@@ -32,6 +32,7 @@ function Stepper({ label, value, onDecrease, onIncrease }: StepperProps) {
         <TouchableOpacity
           style={styles.button}
           activeOpacity={0.8}
+          hitSlop={6}
           accessibilityLabel={`Diminuir ${label.toLowerCase()}`}
           onPress={onDecrease}
         >
@@ -43,6 +44,7 @@ function Stepper({ label, value, onDecrease, onIncrease }: StepperProps) {
         <TouchableOpacity
           style={styles.button}
           activeOpacity={0.8}
+          hitSlop={6}
           accessibilityLabel={`Aumentar ${label.toLowerCase()}`}
           onPress={onIncrease}
         >

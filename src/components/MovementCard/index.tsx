@@ -11,8 +11,8 @@ type Props = TouchableOpacityProps & {
 }
 
 // Card de ação do estoque.
-// - entry: fundo laranja com texto preto (Registrar Entrada)
-// - exit: fundo preto com texto branco (Registrar Saída)
+// - entry: fundo laranja com texto preto (Registrar entrada)
+// - exit: fundo preto com borda e texto laranja (Registrar saída)
 export default function MovementCard({ type, style, ...rest }: Props) {
   const isEntry = type === 'entry'
   const textColor = isEntry ? colors.onyx : colors.orange[500]
@@ -31,7 +31,7 @@ export default function MovementCard({ type, style, ...rest }: Props) {
       />
 
       <Text style={[styles.text, { color: textColor }]}>
-        {isEntry ? 'Registrar Entrada' : 'Registrar Saída'}
+        {isEntry ? 'Registrar entrada' : 'Registrar saída'}
       </Text>
     </TouchableOpacity>
   )

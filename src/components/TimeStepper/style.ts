@@ -28,11 +28,9 @@ export const styles = StyleSheet.create({
     borderColor: colors.gray[700],
     backgroundColor: colors.onyx
   },
+  // Sem borda própria: a caixa do campo já delimita o controle
   button: {
-    padding: 10,
-    borderWidth: 1,
-    borderColor: colors.gray[700],
-    borderRadius: 999
+    padding: 10
   },
   value: {
     fontSize: 22,

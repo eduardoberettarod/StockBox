@@ -2,6 +2,7 @@ import { View, Text, TouchableOpacity, TouchableOpacityProps } from 'react-nativ
 import { Image } from 'expo-image'
 import { Feather } from '@expo/vector-icons'
 import { colors } from '@/theme/colors'
+import { formatBRL } from '@/utils/stock'
 import { styles } from './style'
 
 export type CardProps = {
@@ -38,7 +39,7 @@ export default function Card({ data, ...rest }: Props) {
       </View>
 
       <View style={styles.rightContent}>
-        <Text style={styles.price}>R$ {data.price}</Text>
+        <Text style={styles.price}>{formatBRL(data.price)}</Text>
         <Feather name='chevron-right' size={18} color={colors.gray[400]} />
       </View>
 

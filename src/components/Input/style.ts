@@ -17,7 +17,7 @@ export const styles = StyleSheet.create({
   input: {
     color: colors.white,
     fontSize: 16,
-    borderRadius: 6,
+    borderRadius: 12,
     backgroundColor: colors.gray[900],
     borderWidth: 1,
     borderColor: colors.gray[800],

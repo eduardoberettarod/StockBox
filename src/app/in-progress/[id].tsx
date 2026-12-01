@@ -108,7 +108,7 @@ export default function InProgress() {
     showAlert({
       variant: "delete",
       title: "Excluir item",
-      message: `Tem certeza que deseja excluir ${product?.name ? `"${product.name}"` : "este item"}? Essa ação não pode ser desfeita.`,
+      message: `${product?.name ? `"${product.name}"` : "Este item"} será excluído do estoque e não poderá ser recuperado.`,
       buttons: [
         { text: "Cancelar", variant: "secondary" },
         { text: "Excluir", variant: "danger", onPress: handleDelete }
@@ -142,7 +142,7 @@ export default function InProgress() {
 
   return (
     <Scroll includeBottomInset={false}>
-      <Header title="Detalhes do Item" />
+      <Header title="Detalhes do item" />
 
       <View style={{ gap: 12, marginTop: 24 }}>
         {/* Imagem + nome */}
@@ -166,12 +166,7 @@ export default function InProgress() {
         <View style={styles.totalCard}>
           <Gradient style={StyleSheet.absoluteFill} />
 
-          <View style={styles.totalHeader}>
-            <View style={styles.iconOrange}>
-              <Feather name="trending-up" size={18} color={colors.orange[600]} />
-            </View>
-            <Text style={styles.cardTitle}>Valor total</Text>
-          </View>
+          <Text style={styles.cardTitle}>Valor total</Text>
 
           <View style={styles.totalContent}>
             <Text style={styles.totalValue} numberOfLines={1} adjustsFontSizeToFit>
@@ -207,7 +202,7 @@ export default function InProgress() {
 
           <View style={styles.statCard}>
             <View style={styles.iconSolid}>
-              <Feather name="credit-card" size={18} color={colors.onyx} />
+              <Feather name="tag" size={18} color={colors.onyx} />
             </View>
             <View style={styles.statContent}>
               <Text style={styles.statTitle}>Valor unitário</Text>
@@ -229,12 +224,12 @@ export default function InProgress() {
         {/* Estoque mínimo: visualização e edição */}
         <View style={styles.minCard}>
           <View style={styles.minHeader}>
-            <View style={styles.iconOrange}>
+            <View style={[styles.iconOrange, styles.minIcon]}>
               <Feather name="alert-circle" size={18} color={colors.orange[600]} />
             </View>
 
             <View style={styles.minInfo}>
-              <Text style={styles.statTitle}>Estoque mínimo</Text>
+              <Text style={[styles.statTitle, styles.minTitle]}>Estoque mínimo</Text>
               <View style={styles.statRow}>
                 <Text style={styles.statValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
                   {formatNumber(minQuantity)}

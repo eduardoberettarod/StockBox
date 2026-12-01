@@ -13,33 +13,39 @@ export const styles = StyleSheet.create({
     ...StyleSheet.absoluteFillObject,
   },
   card: {
-    alignItems: 'center',
     backgroundColor: colors.onyx,
     borderWidth: 1,
     borderColor: colors.gray[700],
     borderRadius: 24,
-    paddingBottom: 32,
-    paddingTop: 48,
-    paddingHorizontal: 24,
+    padding: 24,
+  },
+  // Mesmo tile de ícone do StatCard
+  icon: {
+    borderWidth: 1,
+    padding: 9,
+    borderRadius: 12,
+    alignSelf: 'flex-start',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.onyx,
   },
   title: {
-    marginTop: 48,
-    fontSize: 22,
-    textAlign: 'center',
+    marginTop: 18,
+    fontSize: 20,
     color: colors.white,
     fontFamily: fonts.bold,
   },
   message: {
+    marginTop: 6,
     fontSize: 14,
-    textAlign: 'center',
+    lineHeight: 20,
     color: colors.gray[400],
     fontFamily: fonts.regular,
-    marginBottom: 24
   },
   actionsRow: {
     flexDirection: 'row',
     gap: 12,
-    marginTop: 18,
+    marginTop: 28,
   },
   actionsColumn: {
     alignSelf: 'stretch',
@@ -47,8 +53,11 @@ export const styles = StyleSheet.create({
     marginTop: 28,
   },
   action: {
-    paddingVertical: 16,
+    paddingVertical: 14,
     paddingHorizontal: 12,
+  },
+  actionText: {
+    fontSize: 16,
   },
   // flex só funciona bem quando os botões estão lado a lado
   actionFlex: {
