@@ -70,13 +70,11 @@ export default function Products() {
   );
 
   return (
-    <View style={{ flex: 1, paddingTop: insets.top + 20, paddingHorizontal: 12 }}>
+    <View style={{ flex: 1, paddingTop: insets.top + 10, paddingHorizontal: 16 }}>
 
       <List
         title="Inventário"
-        button="Produto"
         onAdd={() => router.navigate("/add")}
-        icon={{ iconName: "plus", iconColor: colors.white, iconSize: 16 }}
         data={filteredProducts}
         renderItem={({ item }) => (
           <Card data={item} onPress={() => router.navigate(`/in-progress/${item.id}`)} />

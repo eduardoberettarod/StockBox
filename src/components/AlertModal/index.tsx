@@ -82,7 +82,6 @@ export default function AlertModal({
           <Text style={styles.title}>{title}</Text>
           {!!message && <Text style={styles.message}>{message}</Text>}
 
-          <Separator color={colors.gray[900]} />
           
           <View style={isRow ? styles.actionsRow : styles.actionsColumn}>
             {buttons.map((button, index) => {

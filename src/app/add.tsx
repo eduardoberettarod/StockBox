@@ -117,6 +117,7 @@ export default function Add() {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
+        allowsEditing: true,
         quality: 0.8
       })
       if (result.canceled) return

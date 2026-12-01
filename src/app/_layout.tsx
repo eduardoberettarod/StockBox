@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Stack } from "expo-router";
 import { SQLiteProvider } from 'expo-sqlite'
 import { useFonts } from "expo-font";
+import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { migrate } from "@/database/migrate";
 import { colors } from "@/theme/colors";
@@ -27,22 +28,24 @@ export default function Layout() {
 
   return (
     <Suspense fallback={<Loading />}>
-      <SQLiteProvider
-        databaseName='stockbox.db'
-        onInit={migrate}
-        useSuspense
-      >
-        <AlertProvider>
-          <View style={{ flex: 1, backgroundColor: colors.black }}>
-            <Stack screenOptions={{
-              headerShown: false,
-              statusBarHidden: true,
-              contentStyle: { backgroundColor: colors.black }
-            }} />
-            <TabBar />
-          </View>
-        </AlertProvider>
-      </SQLiteProvider>
+      <KeyboardProvider>
+        <SQLiteProvider
+          databaseName='stockbox.db'
+          onInit={migrate}
+          useSuspense
+        >
+          <AlertProvider>
+            <View style={{ flex: 1, backgroundColor: colors.black }}>
+              <Stack screenOptions={{
+                headerShown: false,
+                statusBarHidden: true,
+                contentStyle: { backgroundColor: colors.black }
+              }} />
+              <TabBar />
+            </View>
+          </AlertProvider>
+        </SQLiteProvider>
+      </KeyboardProvider>
     </Suspense>
   )
 }

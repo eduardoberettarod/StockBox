@@ -10,7 +10,7 @@ export const styles = StyleSheet.create({
     paddingBottom: 72
   },
   title: {
-    fontSize: 18,
+    fontSize: 32,
     color: colors.white,
   },
   empty: {
